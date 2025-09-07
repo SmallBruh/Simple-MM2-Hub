@@ -1,238 +1,319 @@
--- VERY QUCK, Murder Mystery 2 Script Hub
--- Made by Asifis
+-- Murder Mystery 2 Script Hub made by Asifis
 
-
--- Services
-local Players = game:GetService('Players')
+--// Services
+local Players = game:GetService("Players")
 local LocalPlayer = Players.LocalPlayer
-local UIS = game:GetService('UserInputService')
-local TweenService = game:GetService('TweenService')
+local TweenService = game:GetService("TweenService")
+local RunService = game:GetService("RunService")
+local Workspace = game:GetService("Workspace")
 
--- ScreenGui
-local ScreenGui = Instance.new('ScreenGui')
-ScreenGui.Parent = game.CoreGui
-ScreenGui.Name = 'MM2_Hub'
+--// GUI Setup
+local ScreenGui = Instance.new("ScreenGui", game.CoreGui)
+ScreenGui.Name = "MM2_Hub"
 
--- Main Frame
-local MainFrame = Instance.new('Frame')
+local MainFrame = Instance.new("Frame", ScreenGui)
 MainFrame.Size = UDim2.new(0, 250, 0, 300)
 MainFrame.Position = UDim2.new(0.35, 0, 0.25, 0)
 MainFrame.BackgroundColor3 = Color3.fromRGB(20, 20, 20)
 MainFrame.BorderSizePixel = 0
 MainFrame.Active = true
 MainFrame.Draggable = true
-MainFrame.Parent = ScreenGui
+Instance.new("UICorner", MainFrame).CornerRadius = UDim.new(0, 10)
 
--- UICorner
-Instance.new('UICorner', MainFrame).CornerRadius = UDim.new(0, 10)
-
--- Title Bar
-local TitleBar = Instance.new('Frame')
+local TitleBar = Instance.new("Frame", MainFrame)
 TitleBar.Size = UDim2.new(1, 0, 0, 30)
 TitleBar.BackgroundColor3 = Color3.fromRGB(30, 30, 30)
 TitleBar.BorderSizePixel = 0
-TitleBar.Parent = MainFrame
-Instance.new('UICorner', TitleBar).CornerRadius = UDim.new(0, 10)
+Instance.new("UICorner", TitleBar).CornerRadius = UDim.new(0, 10)
 
-local TitleLabel = Instance.new('TextLabel')
+local TitleLabel = Instance.new("TextLabel", TitleBar)
 TitleLabel.Size = UDim2.new(1, -30, 1, 0)
 TitleLabel.Position = UDim2.new(0, 10, 0, 0)
-TitleLabel.Text = 'MM2 Hub'
+TitleLabel.Text = "MM2 Hub"
 TitleLabel.TextColor3 = Color3.fromRGB(200, 200, 200)
 TitleLabel.Font = Enum.Font.GothamBold
 TitleLabel.TextSize = 16
 TitleLabel.BackgroundTransparency = 1
 TitleLabel.TextXAlignment = Enum.TextXAlignment.Left
-TitleLabel.Parent = TitleBar
 
--- Minimize Button
-local MinButton = Instance.new('TextButton')
+local MinButton = Instance.new("TextButton", TitleBar)
 MinButton.Size = UDim2.new(0, 30, 1, 0)
 MinButton.Position = UDim2.new(1, -30, 0, 0)
-MinButton.Text = '-'
+MinButton.Text = "-"
 MinButton.TextColor3 = Color3.fromRGB(200, 200, 200)
 MinButton.Font = Enum.Font.GothamBold
 MinButton.TextSize = 20
 MinButton.BackgroundTransparency = 1
-MinButton.Parent = TitleBar
 
--- Scrolling Frame for Toggles
-local ScrollFrame = Instance.new('ScrollingFrame')
+local ScrollFrame = Instance.new("ScrollingFrame", MainFrame)
 ScrollFrame.Size = UDim2.new(1, -10, 1, -40)
 ScrollFrame.Position = UDim2.new(0, 5, 0, 35)
-ScrollFrame.CanvasSize = UDim2.new(0, 0, 0, 300)
+ScrollFrame.CanvasSize = UDim2.new(0, 0, 0, 600)
 ScrollFrame.ScrollBarThickness = 5
 ScrollFrame.BackgroundTransparency = 1
-ScrollFrame.Parent = MainFrame
 
-local UIList = Instance.new('UIListLayout')
+local UIList = Instance.new("UIListLayout", ScrollFrame)
 UIList.Padding = UDim.new(0, 5)
-UIList.Parent = ScrollFrame
 
--- Function to create toggle buttons
+--// Create Styled Buttons
 local function createButton(name, callback)
-    local Btn = Instance.new('TextButton')
+    local Btn = Instance.new("TextButton", ScrollFrame)
     Btn.Size = UDim2.new(1, -10, 0, 30)
     Btn.BackgroundColor3 = Color3.fromRGB(40, 40, 40)
     Btn.TextColor3 = Color3.fromRGB(220, 220, 220)
     Btn.Font = Enum.Font.Gotham
     Btn.TextSize = 14
     Btn.Text = name
-    Btn.Parent = ScrollFrame
-    Instance.new('UICorner', Btn).CornerRadius = UDim.new(0, 8)
+    Instance.new("UICorner", Btn).CornerRadius = UDim.new(0, 8)
 
-    -- Hover animation
     Btn.MouseEnter:Connect(function()
-        TweenService:Create(
-            Btn,
-            TweenInfo.new(0.2),
-            { BackgroundColor3 = Color3.fromRGB(60, 60, 60) }
-        ):Play()
+        TweenService:Create(Btn, TweenInfo.new(0.2), {BackgroundColor3 = Color3.fromRGB(60, 60, 60)}):Play()
     end)
     Btn.MouseLeave:Connect(function()
-        TweenService:Create(
-            Btn,
-            TweenInfo.new(0.2),
-            { BackgroundColor3 = Color3.fromRGB(40, 40, 40) }
-        ):Play()
+        TweenService:Create(Btn, TweenInfo.new(0.2), {BackgroundColor3 = Color3.fromRGB(40, 40, 40)}):Play()
     end)
 
     Btn.MouseButton1Click:Connect(callback)
 end
 
--- ESP Toggle
-local ESP_Enabled = false
-createButton('Toggle ESP (Gun/Knife)', function()
-    ESP_Enabled = not ESP_Enabled
-    if ESP_Enabled then
-        print('ESP Enabled')
+--// Toggles
+local RoleESP_Enabled = false
+local FullESP_Enabled = false
+local Noclip_Enabled = false
+local Speed_Enabled = false
+local Jump_Enabled = false
+local KillAll_Enabled = false
+local XRay_Enabled = false
+
+--// ESP Helpers
+local function clearESP(player)
+    if player.Character then
+        if player.Character:FindFirstChild("NameESP") then player.Character.NameESP:Destroy() end
+        if player.Character:FindFirstChild("RoleHighlight") then player.Character.RoleHighlight:Destroy() end
+        if player.Character:FindFirstChild("FullESP_Highlight") then player.Character.FullESP_Highlight:Destroy() end
+    end
+end
+
+local function addBillboard(player, role)
+    if not player.Character or not player.Character:FindFirstChild("Head") then return end
+    if player.Character:FindFirstChild("NameESP") then return end
+
+    local billboard = Instance.new("BillboardGui", player.Character.Head)
+    billboard.Name = "NameESP"
+    billboard.Size = UDim2.new(0, 100, 0, 50)
+    billboard.AlwaysOnTop = true
+    billboard.StudsOffset = Vector3.new(0, 2, 0)
+
+    local text = Instance.new("TextLabel", billboard)
+    text.Size = UDim2.new(1, 0, 1, 0)
+    text.BackgroundTransparency = 1
+    text.Font = Enum.Font.GothamBold
+    text.TextScaled = true
+    text.Text = player.Name
+
+    if role == "Murderer" then
+        text.TextColor3 = Color3.fromRGB(255, 0, 0)
+    elseif role == "Sheriff" then
+        text.TextColor3 = Color3.fromRGB(0, 150, 255)
     else
-        -- Remove highlights when off
-        for _, player in pairs(Players:GetPlayers()) do
-            if
-                player.Character
-                and player.Character:FindFirstChild('ESP_Highlight')
-            then
-                player.Character.ESP_Highlight:Destroy()
+        text.TextColor3 = Color3.fromRGB(0, 255, 0)
+    end
+end
+
+local function addRoleHighlight(player, role)
+    if not player.Character or player.Character:FindFirstChild("RoleHighlight") then return end
+    local h = Instance.new("Highlight", player.Character)
+    h.Name = "RoleHighlight"
+    h.FillTransparency = 0.7
+    h.OutlineTransparency = 0
+    if role == "Murderer" then
+        h.FillColor = Color3.fromRGB(255, 0, 0)
+    elseif role == "Sheriff" then
+        h.FillColor = Color3.fromRGB(0, 150, 255)
+    else
+        h.FillColor = Color3.fromRGB(0, 255, 0)
+    end
+end
+
+local function addFullHighlight(player)
+    if not player.Character or player.Character:FindFirstChild("FullESP_Highlight") then return end
+    local h = Instance.new("Highlight", player.Character)
+    h.Name = "FullESP_Highlight"
+    h.FillTransparency = 0.7
+    h.OutlineTransparency = 0
+    h.FillColor = Color3.fromRGB(255, 255, 255)
+end
+
+local function getRole(player)
+    local role = "Innocent"
+    if not player.Character then return role end
+    for _, tool in pairs(player.Backpack:GetChildren()) do
+        if tool.Name:lower():find("knife") then role = "Murderer" end
+        if tool.Name:lower():find("gun") or tool.Name:lower():find("revolver") then role = "Sheriff" end
+    end
+    for _, tool in pairs(player.Character:GetChildren()) do
+        if tool:IsA("Tool") then
+            if tool.Name:lower():find("knife") then role = "Murderer" end
+            if tool.Name:lower():find("gun") or tool.Name:lower():find("revolver") then role = "Sheriff" end
+        end
+    end
+    return role
+end
+
+--// Noclip
+RunService.Stepped:Connect(function()
+    if LocalPlayer.Character then
+        for _, part in pairs(LocalPlayer.Character:GetDescendants()) do
+            if part:IsA("BasePart") then
+                part.CanCollide = not Noclip_Enabled
             end
         end
-        print('ESP Disabled')
     end
 end)
 
--- Super Speed
-local Speed_Enabled = false
-createButton('Super Speed (50)', function()
+--// Kill All
+local function killAll()
+    if not LocalPlayer.Character then return end
+    local knife = nil
+    for _, tool in pairs(LocalPlayer.Backpack:GetChildren()) do
+        if tool.Name:lower():find("knife") then knife = tool end
+    end
+    for _, tool in pairs(LocalPlayer.Character:GetChildren()) do
+        if tool:IsA("Tool") and tool.Name:lower():find("knife") then knife = tool end
+    end
+    if not knife then return end
+
+    -- Equip knife
+    if knife.Parent == LocalPlayer.Backpack then
+        LocalPlayer.Character.Humanoid:EquipTool(knife)
+    end
+
+    -- Attack each player
+    for _, plr in pairs(Players:GetPlayers()) do
+        if plr ~= LocalPlayer and plr.Character and plr.Character:FindFirstChild("HumanoidRootPart") then
+            LocalPlayer.Character.HumanoidRootPart.CFrame = plr.Character.HumanoidRootPart.CFrame * CFrame.new(0, 0, 2)
+            local knifeTool = LocalPlayer.Character:FindFirstChildOfClass("Tool")
+            if knifeTool and knifeTool:FindFirstChild("Handle") then
+                knifeTool:Activate()
+                task.wait(0.2)
+            end
+        end
+    end
+end
+
+--// X-Ray
+local function setXRay(state)
+    for _, obj in pairs(Workspace:GetDescendants()) do
+        if obj:IsA("BasePart") and obj.Transparency < 0.5 and obj.CanCollide and obj.Parent:IsA("Model") then
+            if state then
+                obj.LocalTransparencyModifier = 0.5
+            else
+                obj.LocalTransparencyModifier = 0
+            end
+        end
+    end
+end
+
+--// Buttons
+createButton("Toggle Role ESP", function()
+    RoleESP_Enabled = not RoleESP_Enabled
+    if not RoleESP_Enabled then
+        for _, plr in pairs(Players:GetPlayers()) do clearESP(plr) end
+    end
+end)
+
+createButton("Toggle Full ESP (White)", function()
+    FullESP_Enabled = not FullESP_Enabled
+    if not FullESP_Enabled then
+        for _, plr in pairs(Players:GetPlayers()) do clearESP(plr) end
+    end
+end)
+
+createButton("Toggle Noclip", function()
+    Noclip_Enabled = not Noclip_Enabled
+end)
+
+createButton("Toggle Speed 50", function()
     Speed_Enabled = not Speed_Enabled
-    if Speed_Enabled then
+    if Speed_Enabled and LocalPlayer.Character then
         LocalPlayer.Character.Humanoid.WalkSpeed = 50
-    else
+    elseif LocalPlayer.Character then
         LocalPlayer.Character.Humanoid.WalkSpeed = 16
     end
 end)
 
--- Super Jump
-local Jump_Enabled = false
-createButton('Super Jump (100)', function()
+createButton("Toggle Jump 85", function()
     Jump_Enabled = not Jump_Enabled
-    if Jump_Enabled then
-        LocalPlayer.Character.Humanoid.JumpPower = 100
-    else
+    if Jump_Enabled and LocalPlayer.Character then
+        LocalPlayer.Character.Humanoid.JumpPower = 85
+    elseif LocalPlayer.Character then
         LocalPlayer.Character.Humanoid.JumpPower = 50
     end
 end)
 
--- Minimize Animation
+createButton("Teleport to Murderer", function()
+    for _, plr in pairs(Players:GetPlayers()) do
+        if plr ~= LocalPlayer and getRole(plr) == "Murderer" then
+            LocalPlayer.Character.HumanoidRootPart.CFrame = plr.Character.HumanoidRootPart.CFrame * CFrame.new(0, 0, 5)
+        end
+    end
+end)
+
+createButton("Teleport to Sheriff", function()
+    for _, plr in pairs(Players:GetPlayers()) do
+        if plr ~= LocalPlayer and getRole(plr) == "Sheriff" then
+            LocalPlayer.Character.HumanoidRootPart.CFrame = plr.Character.HumanoidRootPart.CFrame * CFrame.new(0, 0, 5)
+        end
+    end
+end)
+
+createButton("Kill All (Murderer Only)", function()
+    killAll()
+end)
+
+createButton("Toggle X-Ray Vision", function()
+    XRay_Enabled = not XRay_Enabled
+    setXRay(XRay_Enabled)
+end)
+
+--// Minimize
 local Minimized = false
 MinButton.MouseButton1Click:Connect(function()
     Minimized = not Minimized
     if Minimized then
-        TweenService:Create(
-            MainFrame,
-            TweenInfo.new(0.3),
-            { Size = UDim2.new(0, 250, 0, 30) }
-        ):Play()
+        TweenService:Create(MainFrame, TweenInfo.new(0.3), {Size = UDim2.new(0, 250, 0, 30)}):Play()
         ScrollFrame.Visible = false
     else
-        TweenService:Create(
-            MainFrame,
-            TweenInfo.new(0.3),
-            { Size = UDim2.new(0, 250, 0, 300) }
-        ):Play()
-        task.delay(0.3, function()
-            ScrollFrame.Visible = true
-        end)
+        TweenService:Create(MainFrame, TweenInfo.new(0.3), {Size = UDim2.new(0, 250, 0, 300)}):Play()
+        task.delay(0.3, function() ScrollFrame.Visible = true end)
     end
 end)
 
---// ESP System (Tied to Toggle)
-local function createHighlight(player, color)
-    if not player.Character then
-        return
-    end
-    local highlight = player.Character:FindFirstChild('ESP_Highlight')
-    if not highlight then
-        highlight = Instance.new('Highlight')
-        highlight.Name = 'ESP_Highlight'
-        highlight.FillTransparency = 0.5
-        highlight.OutlineTransparency = 0
-        highlight.Parent = player.Character
-    end
-    highlight.FillColor = color
-end
-
-local function removeHighlight(player)
-    if player.Character then
-        local highlight = player.Character:FindFirstChild('ESP_Highlight')
-        if highlight then
-            highlight:Destroy()
+--// Updating Loops
+Players.PlayerAdded:Connect(function(plr)
+    plr.CharacterAdded:Connect(function()
+        task.wait(1)
+        if FullESP_Enabled then addFullHighlight(plr) end
+        if RoleESP_Enabled then
+            local role = getRole(plr)
+            addBillboard(plr, role)
+            addRoleHighlight(plr, role)
         end
-    end
-end
-
-local function checkPlayer(player)
-    if not ESP_Enabled then
-        return
-    end
-    if not player.Backpack or not player.Character then
-        return
-    end
-
-    removeHighlight(player)
-
-    for _, tool in pairs(player.Backpack:GetChildren()) do
-        if tool.Name:lower():find('knife') then
-            createHighlight(player, Color3.fromRGB(255, 0, 0))
-            return
-        elseif
-            tool.Name:lower():find('gun') or tool.Name:lower():find('revolver')
-        then
-            createHighlight(player, Color3.fromRGB(0, 0, 255))
-            return
-        end
-    end
-    for _, tool in pairs(player.Character:GetChildren()) do
-        if tool:IsA('Tool') then
-            if tool.Name:lower():find('knife') then
-                createHighlight(player, Color3.fromRGB(255, 0, 0))
-                return
-            elseif
-                tool.Name:lower():find('gun')
-                or tool.Name:lower():find('revolver')
-            then
-                createHighlight(player, Color3.fromRGB(0, 0, 255))
-                return
-            end
-        end
-    end
-end
+    end)
+end)
 
 task.spawn(function()
     while task.wait(1) do
-        if ESP_Enabled then
-            for _, player in pairs(Players:GetPlayers()) do
-                if player ~= LocalPlayer then
-                    checkPlayer(player)
+        for _, plr in pairs(Players:GetPlayers()) do
+            if plr ~= LocalPlayer then
+                clearESP(plr)
+                if RoleESP_Enabled then
+                    local role = getRole(plr)
+                    addBillboard(plr, role)
+                    addRoleHighlight(plr, role)
+                end
+                if FullESP_Enabled then
+                    addFullHighlight(plr)
                 end
             end
         end
